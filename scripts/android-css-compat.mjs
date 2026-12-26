@@ -1,0 +1,76 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import postcss from 'postcss';
+
+/**
+ * Makes the Android build's stylesheet look the same on older phone WebViews as on new ones.
+ * Without this, an older WebView silently drops what it does not know:
+ *  - translucent theme colors (color-mix, Chrome 111+) fall back to the solid color,
+ *    so soft gold tints turn into solid yellow surfaces;
+ *  - dvh/svh lengths (Chrome 108+) are ignored, so heights differ;
+ *  - translate/scale/rotate properties (Chrome 104+) are ignored, so elements shift.
+ * New WebViews render exactly as before.
+ */
+const MIX = /color-mix\(in oklab,\s*hsl\(var\((--[\w-]+)\)\)\s*([\d.]+)%,\s*transparent\)/g;
+const MIX_SUPPORT = /color-mix\(in lab, red, red\)/;
+const VIEWPORT_UNIT = /(\d)(?:dvh|svh)\b/g;
+const TRANSFORM_PROPS = new Set(['translate', 'scale', 'rotate']);
+const FALLBACK_TRANSFORM = 'translate(var(--tw-translate-x,0),var(--tw-translate-y,0)) rotate(var(--compat-rotate,0deg)) scale(var(--compat-scale-x,1),var(--compat-scale-y,1))';
+const REGISTER = ['--compat-rotate', '--compat-scale-x', '--compat-scale-y']
+  .map(name => `@property ${name}{syntax:"*";inherits:false}`).join('');
+
+export function androidCssCompat(css) {
+  const root = postcss.parse(css);
+
+  // 1. Translucent theme colors: hsl(h s l / a) is the same color and works everywhere.
+  root.walkDecls(decl => { if (decl.value.includes('color-mix(')) decl.value = decl.value.replace(MIX, 'hsl(var($1) / $2%)'); });
+  root.walkAtRules('supports', rule => {
+    if (!MIX_SUPPORT.test(rule.params)) return;
+    let stillNeeded = false;
+    rule.walkDecls(decl => { if (decl.value.includes('color-mix(')) stillNeeded = true; });
+    if (!stillNeeded) rule.replaceWith(rule.nodes);
+  });
+
+  // 2. dvh/svh: plain vh first, the exact unit after it for WebViews that know it.
+  root.walkDecls(decl => {
+    if (!/\d(?:dvh|svh)\b/.test(decl.value)) return;
+    const previous = decl.prev();
+    if (previous?.type === 'decl' && previous.prop === decl.prop) return;
+    decl.cloneBefore({ value: decl.value.replace(VIEWPORT_UNIT, '$1vh') });
+  });
+
+  // 3. translate/scale/rotate: the same result written as one transform, only where they are unknown.
+  let usesTransforms = false;
+  root.walkRules(rule => {
+    if (rule.parent?.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
+    const own = rule.nodes.filter(node => node.type === 'decl');
+    if (!own.some(decl => TRANSFORM_PROPS.has(decl.prop))) return;
+    const fallback = postcss.rule({ selector: rule.selector });
+    for (const decl of own) {
+      const scale = /^--tw-scale-([xy])$/.exec(decl.prop);
+      const percent = /^(-?[\d.]+)%$/.exec(decl.value.trim());
+      if (scale && percent) fallback.append({ prop: `--compat-scale-${scale[1]}`, value: String(Number(percent[1]) / 100) });
+      if (decl.prop === 'rotate' && !decl.value.includes('var(')) fallback.append({ prop: '--compat-rotate', value: decl.value });
+    }
+    fallback.append({ prop: 'transform', value: FALLBACK_TRANSFORM });
+    const guard = postcss.atRule({ name: 'supports', params: 'not (translate:0px)' });
+    guard.append(fallback);
+    rule.after(guard);
+    usesTransforms = true;
+  });
+
+  return (usesTransforms ? REGISTER : '') + root.toString();
+}
+
+/** Applies the compatibility pass to every stylesheet of a built web folder. */
+export async function applyAndroidCssCompat(clientDir) {
+  const assets = join(clientDir, 'assets');
+  let count = 0;
+  for (const name of await readdir(assets).catch(() => [])) {
+    if (!name.endsWith('.css')) continue;
+    const path = join(assets, name);
+    await writeFile(path, androidCssCompat(await readFile(path, 'utf8')));
+    count += 1;
+  }
+  return count;
+}
