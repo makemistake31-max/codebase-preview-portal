@@ -8,8 +8,8 @@ const sections: { title: string; body: string[] }[] = [
   { title: "الموقع الجغرافي", body: ["يُستخدم موقعك فقط لحساب مواقيت الصلاة واتجاه القبلة، وبعد موافقتك. لا نحفظ موقعك ولا نشاركه مع أحد لأغراض تجارية."] },
   { title: "حساسات الحركة", body: ["تُستخدم بوصلة الهاتف في صفحة القبلة فقط لتحديد الاتجاه، ولا تُحفظ قراءاتها."] },
   { title: "الإشعارات", body: ["تُجهَّز تذكيرات الأذكار والتسابيح داخل هاتفك، ويمكنك إيقافها في أي وقت من صفحة «الإشعارات والتذكير» أو من إعدادات الهاتف."] },
-  { title: "أسئلة «الكتاب المضيئ»", body: ["عند طرح سؤال يُرسل نص السؤال إلى خدمة ذكاء اصطناعي لإعداد الإجابة. لا تكتب في سؤالك معلومات شخصية أو حساسة."] },
-  { title: "الإعلانات", body: ["يعرض التطبيق إعلانات عبر Google AdMob. قد تجمع جوجل معرّف الإعلانات في جهازك وبيانات تقنية عامة لعرض الإعلانات وقياسها، وفق سياسة خصوصية جوجل: policies.google.com/privacy", "يمكنك إعادة ضبط معرّف الإعلانات أو تقييد الإعلانات المخصصة من إعدادات جوجل في هاتفك.", "تم منع فئات الإعلانات غير اللائقة قدر الإمكان."] },
+  { title: "أسئلة «الكتاب المضيئ»", body: ["تُعدّ الإجابة داخل هاتفك من الكتب المضمّنة في التطبيق، ولا يُرسل نص سؤالك إلى أي خادم أو خدمة ذكاء اصطناعي.", "عند توفر الإنترنت قد يقرأ التطبيق صفحات من كتب التفسير والحديث والترجمات من خوادم عامة (jsDelivr و GitHub)، وهذه الخوادم ترى عنوان الإنترنت (IP) لجهازك كأي موقع تزوره."] },
+  { title: "الإعلانات", body: ["يعرض التطبيق إعلانات عبر Google AdMob. قد تجمع جوجل معرّف الإعلانات في جهازك وبيانات تقنية عامة لعرض الإعلانات وقياسها، وفق سياسة خصوصية جوجل: policies.google.com/privacy", "يمكنك إعادة ضبط معرّف الإعلانات أو تقييد الإعلانات المخصصة من إعدادات جوجل في هاتفك.", "في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا تظهر لك نافذة موافقة من جوجل قبل عرض أي إعلان، ولا يُطلب أي إعلان قبل اختيارك. يمكنك تغيير اختيارك في أي وقت من «الإعدادات» ثم «خيارات خصوصية الإعلانات».", "تم منع فئات الإعلانات غير اللائقة قدر الإمكان."] },
   { title: "الأطفال", body: ["التطبيق مناسب لجميع الأعمار، ولا نجمع عن قصد أي بيانات شخصية من الأطفال."] },
   { title: "التغييرات على هذه السياسة", body: ["قد نحدّث هذه السياسة من وقت لآخر، وتظهر النسخة الأحدث دائمًا في هذه الصفحة."] },
   { title: "التواصل", body: ["لأي استفسار عن الخصوصية، راسلنا على البريد: hamza152524@gmail.com"] },
@@ -22,14 +22,14 @@ const sectionsEn: { title: string; body: string[] }[] = [
   { title: "Location", body: ["Your location is used only to calculate prayer times and the Qibla direction, and only with your permission. We do not store your location or share it with anyone for commercial purposes."] },
   { title: "Motion sensors", body: ["The phone compass is used only on the Qibla page to determine direction; its readings are not stored."] },
   { title: "Notifications", body: ["Adhkar and tasbeeh reminders are prepared on your phone, and you can turn them off at any time from the \"Notifications & Reminders\" page or your phone settings."] },
-  { title: "\"Illuminated Book\" questions", body: ["When you ask a question, its text is sent to an AI service to prepare the answer. Do not include personal or sensitive information in your question."] },
-  { title: "Advertising", body: ["The app shows ads through Google AdMob. Google may collect your device's advertising ID and general technical data to serve and measure ads, according to Google's privacy policy: policies.google.com/privacy", "You can reset your advertising ID or limit personalized ads from the Google settings on your phone.", "Inappropriate ad categories have been blocked as much as possible."] },
+  { title: "\"Illuminated Book\" questions", body: ["The answer is prepared on your phone from the books bundled in the app; the text of your question is not sent to any server or AI service.", "When you are online, the app may read pages of tafsir, hadith and translation books from public servers (jsDelivr and GitHub); these servers see your device's IP address, as any website you visit does."] },
+  { title: "Advertising", body: ["The app shows ads through Google AdMob. Google may collect your device's advertising ID and general technical data to serve and measure ads, according to Google's privacy policy: policies.google.com/privacy", "You can reset your advertising ID or limit personalized ads from the Google settings on your phone.", "In the European Economic Area, the United Kingdom and Switzerland, a Google consent dialog is shown before any ad; no ad is requested before you choose. You can change your choice at any time from Settings, then \"Ad privacy choices\".", "Inappropriate ad categories have been blocked as much as possible."] },
   { title: "Children", body: ["The app is suitable for all ages, and we do not knowingly collect any personal data from children."] },
   { title: "Changes to this policy", body: ["We may update this policy from time to time; the latest version always appears on this page."] },
   { title: "Contact", body: ["For any privacy question, email us at: hamza152524@gmail.com"] },
 ];
 
-const PRIVACY_WEB_URL = "https://github-project-lookout.lovable.app/privacy-policy.html";
+const PRIVACY_WEB_URL = "https://codebase-preview-portal.lovable.app/privacy-policy.html";
 
 export default function Privacy() {
   const { t: tr, dir: uiDir, language, locale } = useLanguage();
@@ -41,7 +41,7 @@ export default function Privacy() {
         </Link>
         <h1 className="text-2xl font-bold text-foreground">{tr("سياسة الخصوصية")}</h1>
       </div>
-      <p className="text-sm text-muted-foreground">{language !== "ar" ? "Last updated: October 2026" : "آخر تحديث: أكتوبر 2026"}</p>
+      <p className="text-sm text-muted-foreground">{language !== "ar" ? "Last updated: December 2026" : "آخر تحديث: ديسمبر 2026"}</p>
       
       {(language !== "ar" ? sectionsEn : sections).map((s) => (
         <section key={s.title} className="space-y-2 rounded-xl border border-border bg-card p-4">

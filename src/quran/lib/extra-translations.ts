@@ -193,4 +193,6 @@ export const EXTRA_ENGLISH: Record<string, string> = {
   "محمد صديق المنشاوي": "Muhammad Siddiq Al-Minshawi",
   "تنبيه قبل الاعتماد على الاتجاه": "Before you rely on the direction",
   "تحتاج البوصلة إلى بضع ثوانٍ حتى تعمل بشكل صحيح. حرّك الهاتف في الهواء على شكل رقم 8 عدة مرات للتخلص من التشويش المغناطيسي في المكان وضمان دقة الاتجاه.": "The compass needs a few seconds to work correctly. Move your phone in a figure-8 in the air a few times to clear the magnetic interference around you and ensure an accurate direction.",
+  "قراءة البوصلة غير مستقرة بسبب تشويش مغناطيسي. حرّك الهاتف على شكل رقم 8 وابتعد عن المعادن والأجهزة الكهربائية.": "The compass reading is unstable because of magnetic interference. Move your phone in a figure-8 and keep away from metal and electrical devices.",
+  "أمسك الهاتف بشكل أفقي حتى تكون قراءة البوصلة صحيحة.": "Hold your phone flat so the compass reading is correct.",
 };

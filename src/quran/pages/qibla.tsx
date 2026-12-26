@@ -5,6 +5,7 @@ import { ChevronRight, Compass } from "lucide-react";
 import { Button } from "@/quran/components/ui/button";
 import { getQiblaAlignment, type QiblaAlignment } from "@/quran/lib/qibla-alignment";
 import { getDeviceCoordinates } from "@/quran/lib/device-location";
+import { isDeviceFlat, isHeadingSteady, smoothHeading } from "@/quran/lib/compass-filter";
 
 const MECCA_LAT = 21.4225;
 const MECCA_LON = 39.8262;
@@ -37,11 +38,16 @@ function QiblaContent() {
   const [hasHeading, setHasHeading] = useState(false);
   const [orientationError, setOrientationError] = useState<string | null>(null);
   const headingRef = useRef<number | null>(null);
+  const samplesRef = useRef<{ at: number; heading: number }[]>([]);
+  const unsteadySinceRef = useRef<number | null>(null);
+  const [steady, setSteady] = useState(false);
+  const [flat, setFlat] = useState(true);
+  const [noisy, setNoisy] = useState(false);
   const [alignment, setAlignment] = useState<QiblaAlignment>("waiting");
 
   useEffect(() => {
-    setAlignment(previous => getQiblaAlignment(qiblaAngle, hasHeading ? compass : null, previous));
-  }, [qiblaAngle, compass, hasHeading]);
+    setAlignment(previous => getQiblaAlignment(qiblaAngle, hasHeading ? compass : null, previous, steady && flat));
+  }, [qiblaAngle, compass, hasHeading, steady, flat]);
 
   useEffect(() => {
     let active = true;
@@ -72,24 +78,42 @@ function QiblaContent() {
     function expireHeading() {
       setHasHeading(false);
       headingRef.current = null;
+      samplesRef.current = [];
+      unsteadySinceRef.current = null;
+      setSteady(false);
+      setNoisy(false);
       setOrientationError(tr("لم تصل قراءة البوصلة. تأكد من تفعيل المستشعرات؛ الزاوية المعروضة محسوبة من الشمال."));
     }
     let timer = window.setTimeout(expireHeading, 6000);
     function handleOrientation(event: DeviceOrientationEvent) {
       const e = event as CompassEvent;
       let heading: number;
+      let lyingFlat = true;
       if (typeof e.webkitCompassHeading === "number" && Number.isFinite(e.webkitCompassHeading)) {
         if (typeof e.webkitCompassAccuracy === "number" && e.webkitCompassAccuracy < 0) return;
         heading = e.webkitCompassHeading;
       } else if ((e.absolute || e.type === "deviceorientationabsolute") && e.alpha !== null && Number.isFinite(e.alpha)) {
         heading = 360 - e.alpha;
+        lyingFlat = isDeviceFlat(e.beta, e.gamma);
       } else {
         // Relative orientation has no north reference and cannot locate the Qibla reliably.
         return;
       }
       heading = normalize(heading + (window.screen.orientation?.angle ?? 0));
-      const previous = headingRef.current;
-      const next = previous === null ? heading : previous + normalize(heading - normalize(previous) + 180) - 180;
+      // Interference guard: judge the last ~1.2 s of raw readings, then show a smoothed heading.
+      const now = Date.now();
+      const samples = samplesRef.current.filter(sample => now - sample.at <= 1200);
+      samples.push({ at: now, heading });
+      samplesRef.current = samples;
+      setFlat(lyingFlat);
+      setSteady(wasSteady => {
+        const isSteady = isHeadingSteady(samples.map(sample => sample.heading), wasSteady);
+        if (isSteady) unsteadySinceRef.current = null;
+        else if (unsteadySinceRef.current === null) unsteadySinceRef.current = now;
+        return isSteady;
+      });
+      setNoisy(unsteadySinceRef.current !== null && now - unsteadySinceRef.current > 3000);
+      const next = smoothHeading(headingRef.current, heading);
       headingRef.current = next;
       setCompass(next);
       setHasHeading(true);
@@ -156,6 +180,11 @@ function QiblaContent() {
             <p className="text-sm font-bold text-primary">{tr("تنبيه قبل الاعتماد على الاتجاه")}</p>
             <p className="text-sm text-foreground leading-relaxed">{tr("تحتاج البوصلة إلى بضع ثوانٍ حتى تعمل بشكل صحيح. حرّك الهاتف في الهواء على شكل رقم 8 عدة مرات للتخلص من التشويش المغناطيسي في المكان وضمان دقة الاتجاه.")}</p>
           </div>
+          {hasHeading && (!flat || noisy) && (
+            <p role="alert" data-testid="qibla-compass-warning" className="rounded-lg border border-border bg-card p-3 text-center font-sans text-sm font-semibold text-foreground leading-relaxed">
+              {!flat ? tr("أمسك الهاتف بشكل أفقي حتى تكون قراءة البوصلة صحيحة.") : tr("قراءة البوصلة غير مستقرة بسبب تشويش مغناطيسي. حرّك الهاتف على شكل رقم 8 وابتعد عن المعادن والأجهزة الكهربائية.")}
+            </p>
+          )}
           <div className="flex flex-col items-center justify-center gap-4 py-4">
             <span
               role="status"
