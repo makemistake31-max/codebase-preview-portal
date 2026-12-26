@@ -129,6 +129,13 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /** Android can restore its own text scaling when the app returns; apply the fixed settings again. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        preserveWebColors();
+    }
+
     private void hideStartup() {
         if (startupOverlay == null) return;
         if (ringSpin != null) ringSpin.cancel();

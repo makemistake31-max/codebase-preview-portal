@@ -52,7 +52,7 @@ describe("image ads appear only at the moment of navigation", () => {
     expect(ads.showInterstitial).toHaveBeenCalledOnce();
   });
 
-  it("waits four minutes before the next image ad", async () => {
+  it("waits ten minutes before the next image ad", async () => {
     const { onPageChange } = await import("@/quran/lib/ads");
     await onPageChange("/hadith");
     await onPageChange("/duas");

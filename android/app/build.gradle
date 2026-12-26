@@ -8,8 +8,8 @@ android {
         applicationId "app.lovable.quranreader"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -45,6 +45,20 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// Refuse to package an outdated copy of the web app: Android Studio only packages what
+// `bun run cap:sync` last copied into assets/public, so a forgotten sync ships the old app.
+tasks.register('checkWebBuildFresh') {
+    doLast {
+        def built = file('src/main/assets/public/index.html')
+        def hint = 'Run "bun run cap:sync" in the project folder, then build again.'
+        if (!built.exists()) throw new GradleException('The web app is missing from the Android project. ' + hint)
+        long newest = 0L
+        fileTree(rootProject.file('../src')).each { f -> newest = Math.max(newest, f.lastModified()) }
+        if (newest > built.lastModified()) throw new GradleException('The Android project holds an older copy of the web app than the source code. ' + hint)
+    }
+}
+preBuild.dependsOn 'checkWebBuildFresh'
 
 try {
     def servicesJSON = file('google-services.json')

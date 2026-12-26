@@ -86,6 +86,7 @@ export function setBanner(visible: boolean) {
 
 /* ── Full-screen image ad on navigation ─────────────────────────────── */
 let lastInterstitial = 0;
+let interstitialsShown = 0;
 let interstitialLoaded = false;
 let interstitialLoading = false;
 
@@ -115,13 +116,14 @@ export async function onPageChange(path: string) {
   }
   // Never interrupt prayer tools, recitation players or the written reader; banners remain enabled.
   if (isBannerOnlyPage(path) || isBannerOnlyPage(window.location.pathname)) return;
-  // Image interstitial: at most once every 4 minutes.
-  if (!canShowInterstitial(lastInterstitial, Date.now())) return;
+  // Image interstitial: at most once every 10 minutes, sometimes 15.
+  if (!canShowInterstitial(lastInterstitial, Date.now(), interstitialsShown)) return;
   interstitialLoaded = false;
   try {
     const { AdMob } = await lib();
     await AdMob.showInterstitial();
     lastInterstitial = Date.now();
+    interstitialsShown += 1;
   } catch { /* the loaded ad expired; the next page change loads a new one */ }
 }
 

@@ -16,8 +16,13 @@ describe("illuminated book credits", () => {
 });
 
 describe("ad timing rules set by the user", () => {
-  it("image ad shows when 4 minutes passed", () => expect(canShowInterstitial(0, 240_000)).toBe(true));
-  it("image ad not before 4 minutes", () => expect(canShowInterstitial(0, 239_999)).toBe(false));
+  it("image ad shows when 10 minutes passed", () => expect(canShowInterstitial(0, 600_000, 1)).toBe(true));
+  it("image ad not before 10 minutes", () => expect(canShowInterstitial(0, 599_999, 1)).toBe(false));
+  it("every third wait is 15 minutes", () => {
+    expect(canShowInterstitial(0, 899_999, 3)).toBe(false);
+    expect(canShowInterstitial(0, 900_000, 3)).toBe(true);
+    expect(canShowInterstitial(0, 600_000, 4)).toBe(true);
+  });
 });
 
 describe("where ads may appear", () => {

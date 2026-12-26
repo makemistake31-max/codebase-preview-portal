@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Image ads every 10 minutes, every third wait 15; Android build refuses an outdated web copy; version raised to 1.1 (code 2).
+- [ ] Yellow tint and larger text on phones: waits on the owner installing a fresh build (the tested app was an older copy) and answering whether Chrome on the same phone shows the tint.
+
 - [x] Smaller app: tafsir (Arabic Al-Muyassar, English Ibn Kathir) read online; "عرض التفسير" in the ayah menu of the written Quran and "Show tafsir" (brief Al-Mukhtasar) in the English Quran; Abu Dawud and Tirmidhi read online with download for offline, Nawawi/Bukhari/Muslim stay in the app.
 - [x] Bundled Bukhari and Muslim files (Arabic and English) trimmed to the 300 hadiths the reader shows.
 - [ ] Recitations: not recompressed — files are already 16 kbps mono, lower would audibly hurt clarity; waits on the user's decision.

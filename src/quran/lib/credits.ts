@@ -28,10 +28,14 @@ export function rewardFor(adsWatched: number): number {
   return pkg ? pkg.credits : 0;
 }
 
-/** Image interstitial: shown on navigation when at least 4 minutes passed since the last one. */
-export const INTERSTITIAL_MIN_GAP_MS = 4 * 60 * 1000;
-export const canShowInterstitial = (lastShownAt: number, now: number) =>
-  now - lastShownAt >= INTERSTITIAL_MIN_GAP_MS;
+/** Image interstitial: shown on navigation at most every 10 minutes, and every third wait is 15 minutes. */
+export const INTERSTITIAL_MIN_GAP_MS = 10 * 60 * 1000;
+export const INTERSTITIAL_LONG_GAP_MS = 15 * 60 * 1000;
+/** Wait required after the image ad number `shownCount` (1-based) before the next one. */
+export const interstitialGapMs = (shownCount: number) =>
+  shownCount > 0 && shownCount % 3 === 0 ? INTERSTITIAL_LONG_GAP_MS : INTERSTITIAL_MIN_GAP_MS;
+export const canShowInterstitial = (lastShownAt: number, now: number, shownCount = 0) =>
+  now - lastShownAt >= interstitialGapMs(shownCount);
 
 /** Recitation player pages (murattal and mujawwad): no full-screen image ad there. */
 export const isPlayerPage = (path: string) => /^\/quran-(audio|tajweed)\/\d+\/?$/.test(path);
