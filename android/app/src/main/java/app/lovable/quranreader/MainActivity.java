@@ -48,8 +48,12 @@ public class MainActivity extends BridgeActivity {
                 if (wv != null && wv.canGoBack()) {
                     wv.goBack();
                 } else {
+                    // Leave through the system once, then listen again: on Android 12+ the app is
+                    // only sent to the background, and a callback left disabled made every later
+                    // back press leave the app from any page.
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
                 }
             }
         });

@@ -1,5 +1,9 @@
 # Tasks
 
+- [x] Phone back button: goes back a page on every press (it used to leave the app after the first exit to the background).
+- [x] Ad consent for Europe (Google's own form before any ad; "Ad privacy choices" in Settings where required); Rate and Share buttons in Settings.
+- [ ] Owner: publish a "European regulations" message in AdMob → Privacy & messaging, otherwise Google has no form to show and European users get no ads. Then check back button, consent form and Rate/Share on a real phone.
+
 - [x] Image ads every 10 minutes, every third wait 15; Android build refuses an outdated web copy; version raised to 1.1 (code 2).
 - [ ] Yellow tint (app only, not Chrome on the same phone, absent from screenshots): app window now asks for the same managed wide-colour display Chrome uses; larger text: fixed text scale re-applied on resume. Both wait on the owner installing a fresh build on the phone.
 
@@ -20,7 +24,7 @@
 
 - [x] Knowledge game (stage pass = 7/10): four categories; five levels per category with 30/40/30 easy/hard/very-hard questions per stage; five sequential 10-question stages per level; at most two unfinished levels available; completion or 300 points unlocks; daily alternating machine/orb question awards 5 points; rewarded ad awards 30; no level-answer points; question play is banner-only; verify full flow.
 
-- [ ] Complete English interface and content localization, preserve Arabic written Quran, remove duplicate home privacy link.
+- [x] English interface: every page checked in English, missing wording added (search tabs, memorization, repeat counts); home has no second privacy link.
 
 - [x] Bundle application fonts without changing initial language selection; verify local font loading with external requests blocked.
 

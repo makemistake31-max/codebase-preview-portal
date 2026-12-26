@@ -12,15 +12,51 @@ const TESTING = false;
 export const adsAvailable = () => Capacitor.isNativePlatform();
 const lib = () => import("@capacitor-community/admob");
 
+/* ── Consent (Google UMP) ───────────────────────────────────────────── */
+let privacyOptions = false;
+
+/**
+ * Asks Google whether this user must be asked for consent (EEA, UK, Switzerland and some US states)
+ * and shows Google's own form when needed. Ads may be requested only when Google says so; when the
+ * check itself fails, no ad is requested and the check runs again on the next attempt.
+ */
+async function askConsent(): Promise<boolean> {
+  const { AdMob, AdmobConsentStatus } = await lib();
+  let info = await AdMob.requestConsentInfo();
+  if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) {
+    info = await AdMob.showConsentForm();
+  }
+  // The package does not export this enum from its entry point; its value is the plain word.
+  privacyOptions = String(info.privacyOptionsRequirementStatus) === "REQUIRED";
+  return info.canRequestAds;
+}
+
 let ready: Promise<void> | null = null;
 function init() {
   if (!ready) {
     ready = lib()
       .then(({ AdMob }) => AdMob.initialize({ initializeForTesting: TESTING }))
+      .then(() => askConsent())
+      .then((allowed) => { if (!allowed) throw new Error("ads need consent"); })
       .then(() => listenToBanner())
       .catch((error) => { ready = null; throw error; });
   }
   return ready;
+}
+
+/** True when Google requires a way to change the ad privacy choice (shown in Settings). */
+export async function adPrivacyOptionsRequired(): Promise<boolean> {
+  if (!adsAvailable()) return false;
+  try { await init(); } catch { /* the flag is still set when consent was refused */ }
+  return privacyOptions;
+}
+
+/** Opens Google's form where the user changes or withdraws the ad consent. */
+export async function showAdPrivacyOptions(): Promise<void> {
+  const { AdMob } = await lib();
+  await AdMob.showPrivacyOptionsForm();
+  // The choice may have changed: check again before the next ad request.
+  ready = null;
 }
 
 /* ── Bottom banner (every page except home) ─────────────────────────── */

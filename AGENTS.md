@@ -72,3 +72,5 @@ use the editor.
 - `prepare-asset-pack.mjs` first copies a newer `.output/public` build into `dist/client` (`syncWebBuild`), because outside Lovable the build writes to `.output/public` while Capacitor's `webDir` stays `dist/client`.
 - The Android activity declares `android:colorMode="wideColorGamut"`, so the phone colour-manages the WebView like Chrome instead of stretching its sRGB colours in vivid screen modes (which tints the cream/gold palette yellow without showing in screenshots).
 - `android/app/build.gradle` fails the build when `assets/public` is older than `src/` (`checkWebBuildFresh`), because a skipped `cap:sync` silently ships an old web app.
+- Every ad request goes through `init()` in `ads.ts`, which asks Google's consent service (UMP) first and requests no ad unless it answers `canRequestAds`, because AdMob policy requires consent in Europe; Settings shows the privacy-options entry only when Google requires it.
+- The Android back callback re-enables itself after handing the press to the system, because Android 12+ keeps the activity alive in the background.

@@ -187,4 +187,8 @@ export const EXTRA_ENGLISH: Record<string, string> = {
   "أتممت ورد الختمة": "I finished this portion",
   "أتممت المراجعة": "I finished the review",
   "من الآية": "from ayah",
+  "الكل": "All", "السور": "Surahs", "الأحاديث": "Hadiths", "ذكر": "Dhikr", "دعاء": "Dua",
+  "الحفظ": "Memorization", "المراجعة": "Review", "تذكير بورد الحفظ": "Memorization reminder", "تذكير بورد المراجعة": "Review reminder",
+  "عدد مرات تكرار المقطع": "Times to repeat the segment", "عدد مرات تكرار الآية": "Times to repeat the verse", "عدد مرات تكرار السورة": "Times to repeat the surah",
+  "محمد صديق المنشاوي": "Muhammad Siddiq Al-Minshawi",
 };
