@@ -11,7 +11,8 @@ const TOTAL_AYAHS = surahs.reduce((sum, s) => sum + s.numberOfAyahs, 0);
 const MECCAN = surahs.filter((s) => s.revelationType === "Meccan").length;
 const MEDINAN = surahs.length - MECCAN;
 const LONGEST = surahs.reduce((a, b) => (b.numberOfAyahs > a.numberOfAyahs ? b : a));
-const SHORTEST = surahs.reduce((a, b) => (b.numberOfAyahs < a.numberOfAyahs ? b : a));
+// Three surahs have three verses; Al-Kawthar (108) is the shortest of them in words and letters.
+const SHORTEST = surahs[107]!;
 
 const COUNTING = / (كم|كام|عدد|عددها|مجموع|اجمالي|شحال|اشكم) /;
 const ABOUT_QURAN = /(قران|مصحف|كتاب الله)/;
@@ -80,7 +81,9 @@ let surahNames: { bare: string; index: number }[] | null = null;
 function findSurah(padded: string) {
   surahNames ??= surahs.map((s, index) => ({ bare: normalizeArabic(s.name).replace(/^سوره /, ""), index }))
     .sort((a, b) => b.bare.length - a.bare.length);
-  const hit = surahNames.find(({ bare }) => padded.includes(` سوره ${bare} `));
+  // The name alone ("كم آية في البقرة") counts only in a short counting question about verses.
+  const bareAllowed = COUNTING.test(padded) && !ABOUT_QURAN.test(padded) && / (ايه|ايات|اياتها) /.test(padded) && padded.trim().split(" ").length <= 6;
+  const hit = surahNames.find(({ bare }) => padded.includes(` سوره ${bare} `) || (bareAllowed && bare.length >= 4 && padded.includes(` ${bare} `)));
   return hit ? surahs[hit.index] : undefined;
 }
 
@@ -115,10 +118,12 @@ export function quranFacts(question: string): string | null {
     return `### خلاصة الجواب\n\n**الجواب المباشر:**\n\n- ${line}\n\n### المصادر\n\nمن المصحف المثبت في التطبيق.`;
   }
 
-  if (!counting || !ABOUT_QURAN.test(padded) || MENTIONS.test(padded) || surah) return null;
+  // A short question may leave the Quran unnamed ("كم عدد السور؟"); here it can mean nothing else.
+  const short = padded.trim().split(" ").length <= 4 && / (ال)?(سور|ايات|اجزاء|احزاب) $/.test(padded);
+  if (!counting || !(ABOUT_QURAN.test(padded) || short) || MENTIONS.test(padded) || surah) return null;
   const asked = TOPICS.filter((topic) => topic.test.test(padded));
   // "سور" also sits inside nothing else here, but a question about verses of the Quran is not about surahs.
-  const topics = asked.length > 1 ? asked.filter((t) => t !== TOPICS[8] || / (ال)?سور(ه)? /.test(padded) || /سوره? القران/.test(padded)) : asked;
+  const topics = asked.length > 1 ? asked.filter((t) => t !== TOPICS[8] || (!asked.includes(TOPICS[6]!) && (/ (ال)?سور(ه)? /.test(padded) || /سوره? القران/.test(padded)))) : asked;
   if (!topics.length) return null;
   const details = topics.filter((t) => t.detail).map((t) => t.detail);
   return [

@@ -19,8 +19,14 @@ describe("Illuminated Book: counts of the Quran", () => {
     expect(answer).toContain("286");
     expect(answer).toContain("مدنية");
   });
-  it("names the longest surah", () => {
+  it("names the longest and the shortest surah", () => {
     expect(quranFacts("ما هي أطول سورة في القرآن")).toContain("286");
+    expect(quranFacts("اقصر سورة في القران")).toContain("الكوثر");
+  });
+  it("understands a short question and a surah named without the word surah", () => {
+    expect(quranFacts("كم عدد السور؟")).toContain("114");
+    expect(quranFacts("كم آية في البقرة")).toContain("286");
+    expect(quranFacts("كم عدد ايات الصيام")).toBeNull();
   });
   it("leaves other questions to the search of the texts", () => {
     expect(quranFacts("ما فضل الصبر في القرآن")).toBeNull();
