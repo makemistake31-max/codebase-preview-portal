@@ -70,3 +70,5 @@ use the editor.
 - Bundled videos are H.264 tagged BT.709 limited range, because untagged video lets each phone decoder guess the color matrix and shift the colors.
 - The Android build runs `scripts/android-css-compat.mjs` on the built stylesheet (color-mix opacity → `hsl(var() / a)`, vh before dvh/svh, a `transform` fallback for translate/scale/rotate), because WebViews older than Chrome 111 drop these and show solid gold surfaces and shifted sizes; keep new CSS features covered there.
 - `prepare-asset-pack.mjs` first copies a newer `.output/public` build into `dist/client` (`syncWebBuild`), because outside Lovable the build writes to `.output/public` while Capacitor's `webDir` stays `dist/client`.
+- The Android activity declares `android:colorMode="wideColorGamut"`, so the phone colour-manages the WebView like Chrome instead of stretching its sRGB colours in vivid screen modes (which tints the cream/gold palette yellow without showing in screenshots).
+- `android/app/build.gradle` fails the build when `assets/public` is older than `src/` (`checkWebBuildFresh`), because a skipped `cap:sync` silently ships an old web app.
