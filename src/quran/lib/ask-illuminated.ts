@@ -2,6 +2,7 @@ import { questionLanguage, type AppLanguage } from "./language";
 import { readHadithList } from "./hadith-list";
 import { localizeReference } from "./localized-content";
 import { TOPICS } from "./illuminated-topics";
+import { quranFacts } from "./quran-facts";
 import { mirrorsOf } from "./mirror";
 import { hasAnswerCue, understandQuestion, type QuestionKind } from "./illuminated-question";
 import { findHistoryPassages, loadHistoryChapters, readHistoryChapter, type HistoryBook, type HistoryChapter } from "./history-books";
@@ -742,6 +743,9 @@ export async function askIlluminated(question: string, language: AppLanguage = q
   if (trimmed.length < 3) {
     return { ok: false, error: "اكتب سؤالًا من ثلاثة أحرف على الأقل." };
   }
+  // Counts of the Quran itself (verses, letters, surahs...) are facts no verse states: answer them directly.
+  const fact = quranFacts(trimmed);
+  if (fact) return { ok: true, answer: fact, references: [] };
   try {
     const { kind } = understandQuestion(normalizeArabic(trimmed));
     const openHistory = language === "ar" && HISTORY_KINDS.includes(kind);

@@ -74,3 +74,4 @@ use the editor.
 - `android/app/build.gradle` fails the build when `assets/public` is older than `src/` (`checkWebBuildFresh`), because a skipped `cap:sync` silently ships an old web app.
 - Every ad request goes through `init()` in `ads.ts`, which asks Google's consent service (UMP) first and requests no ad unless it answers `canRequestAds`, because AdMob policy requires consent in Europe; Settings shows the privacy-options entry only when Google requires it.
 - The Android back callback re-enables itself after handing the press to the system, because Android 12+ keeps the activity alive in the background.
+- Illuminated Book answers counting questions about the Quran itself (verses, letters, words, surahs, one surah's verses) from `quran-facts.ts` before any search, because no verse states them and the search returned unrelated verses.
