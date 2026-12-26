@@ -13,6 +13,7 @@ import postcss from 'postcss';
  */
 const MIX = /color-mix\(in oklab,\s*hsl\(var\((--[\w-]+)\)\)\s*([\d.]+)%,\s*transparent\)/g;
 const MIX_SUPPORT = /color-mix\(in lab, red, red\)/;
+const DVH_SUPPORT = '(height:1dvh)';
 const VIEWPORT_UNIT = /(\d)(?:dvh|svh)\b/g;
 const TRANSFORM_PROPS = new Set(['translate', 'scale', 'rotate']);
 const FALLBACK_TRANSFORM = 'translate(var(--tw-translate-x,0),var(--tw-translate-y,0)) rotate(var(--compat-rotate,0deg)) scale(var(--compat-scale-x,1),var(--compat-scale-y,1))';
@@ -34,9 +35,24 @@ export function androidCssCompat(css) {
   // 2. dvh/svh: plain vh first, the exact unit after it for WebViews that know it.
   root.walkDecls(decl => {
     if (!/\d(?:dvh|svh)\b/.test(decl.value)) return;
+    const rule = decl.parent;
+    if (rule?.parent?.type === 'atrule' && rule.parent.params === DVH_SUPPORT) return;
     const previous = decl.prev();
     if (previous?.type === 'decl' && previous.prop === decl.prop) return;
-    decl.cloneBefore({ value: decl.value.replace(VIEWPORT_UNIT, '$1vh') });
+    const legacy = decl.value.replace(VIEWPORT_UNIT, '$1vh');
+    // A value with var() is never dropped at parse time: an old WebView accepts it, fails on the
+    // unit later and resets the whole property (side padding became 0, buttons grew to full width).
+    // Such values keep vh in the rule and get the exact unit only where it is understood.
+    if (decl.value.includes('var(') && rule?.type === 'rule' && !/keyframes$/.test(rule.parent?.name ?? '')) {
+      const guard = postcss.atRule({ name: 'supports', params: DVH_SUPPORT });
+      const modern = postcss.rule({ selector: rule.selector });
+      modern.append({ prop: decl.prop, value: decl.value, important: decl.important });
+      guard.append(modern);
+      rule.after(guard);
+      decl.value = legacy;
+      return;
+    }
+    decl.cloneBefore({ value: legacy });
   });
 
   // 3. translate/scale/rotate: the same result written as one transform, only where they are unknown.
