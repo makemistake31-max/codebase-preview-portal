@@ -152,6 +152,10 @@ function QiblaContent() {
       {qiblaAngle !== null && (
         <>
           {distance !== null && <p className="font-sans text-muted-foreground text-sm text-center">{tr("المسافة إلى مكة المكرمة:")}<span className="font-semibold text-primary">{distance.toLocaleString("ar-SA")} {tr("كم")}</span></p>}
+          <div role="note" data-testid="qibla-calibration-note" className="rounded-lg border border-border bg-muted p-4 text-center font-sans space-y-1">
+            <p className="text-sm font-bold text-primary">{tr("تنبيه قبل الاعتماد على الاتجاه")}</p>
+            <p className="text-sm text-foreground leading-relaxed">{tr("تحتاج البوصلة إلى بضع ثوانٍ حتى تعمل بشكل صحيح. حرّك الهاتف في الهواء على شكل رقم 8 عدة مرات للتخلص من التشويش المغناطيسي في المكان وضمان دقة الاتجاه.")}</p>
+          </div>
           <div className="flex flex-col items-center justify-center gap-4 py-4">
             <span
               role="status"

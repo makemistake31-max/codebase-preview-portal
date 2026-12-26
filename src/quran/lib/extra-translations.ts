@@ -191,4 +191,6 @@ export const EXTRA_ENGLISH: Record<string, string> = {
   "الحفظ": "Memorization", "المراجعة": "Review", "تذكير بورد الحفظ": "Memorization reminder", "تذكير بورد المراجعة": "Review reminder",
   "عدد مرات تكرار المقطع": "Times to repeat the segment", "عدد مرات تكرار الآية": "Times to repeat the verse", "عدد مرات تكرار السورة": "Times to repeat the surah",
   "محمد صديق المنشاوي": "Muhammad Siddiq Al-Minshawi",
+  "تنبيه قبل الاعتماد على الاتجاه": "Before you rely on the direction",
+  "تحتاج البوصلة إلى بضع ثوانٍ حتى تعمل بشكل صحيح. حرّك الهاتف في الهواء على شكل رقم 8 عدة مرات للتخلص من التشويش المغناطيسي في المكان وضمان دقة الاتجاه.": "The compass needs a few seconds to work correctly. Move your phone in a figure-8 in the air a few times to clear the magnetic interference around you and ensure an accurate direction.",
 };
