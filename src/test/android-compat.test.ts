@@ -21,6 +21,12 @@ describe("Android stylesheet for older phone WebViews", () => {
       ".a{padding:0 11vw calc(22vh + var(--nav))}@supports (height:1dvh){.a{padding:0 11vw calc(22dvh + var(--nav))}}",
     );
   });
+  it("repeats layered rules without the layer for WebViews that drop @layer, before unlayered rules", () => {
+    const out: string = androidCssCompat("@layer base,utilities;@layer utilities{.u{color:red}}@layer base{.b{color:blue}}.own{color:green}").replace(/\n/g, "");
+    expect(out).toBe(
+      "@layer base,utilities;@supports not (text-emphasis:dot){.b{color:blue}.u{color:red}}@layer utilities{.u{color:red}}@layer base{.b{color:blue}}.own{color:green}",
+    );
+  });
   it("gives dvh and svh sizes a vh value first", () => {
     expect(androidCssCompat(".a{min-height:calc(100dvh - 3rem)}")).toBe(".a{min-height:calc(100vh - 3rem);min-height:calc(100dvh - 3rem)}");
   });
